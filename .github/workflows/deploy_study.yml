@@ -26,6 +26,7 @@ jobs:
       with:
         node-version: 18.x # ${{ matrix.node-version }} 여기서는 명시적으로 작성
         cache: 'npm'
+    - run: cd test_web
     - run: npm ci
     - run: npm run build --if-present
     - run: npm test
