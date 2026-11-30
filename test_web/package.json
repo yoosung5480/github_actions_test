@@ -1,0 +1,13 @@
+{
+  "name": "the-lie-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unit 9 · Why We Lie — an interactive classroom presentation",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
