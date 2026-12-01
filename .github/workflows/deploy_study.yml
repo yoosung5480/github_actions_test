@@ -10,12 +10,8 @@ permissions:                         # 이 워크플로우에 부여할 권한
   id-token: write                    # 배포 주체를 증명할 OIDC 토큰을 요청할 수 있음
 
 jobs:                                # 실행할 job 목록
-  deploy:                            # 이 job의 ID. 이름은 직접 정할 수 있음
+  build:                            # 이 job의 ID. 이름은 직접 정할 수 있음
     runs-on: ubuntu-latest           # GitHub가 준비한 임시 Ubuntu 러너에서 실행
-    environment:                     # 이 job의 배포 환경 설정
-      name: github-pages             # GitHub의 github-pages 환경에 배포 기록을 남김
-      url: ${{ steps.deployment.outputs.page_url }}  # 배포 결과 URL을 GitHub 화면에 표시
-
     steps:                           # 아래 단계들을 같은 러너에서 위에서부터 실행
       - name: 저장소 코드 가져오기
         uses: actions/checkout@v7    # 이번 커밋의 저장소 파일을 러너 작업 폴더에 받음
@@ -33,26 +29,23 @@ jobs:                                # 실행할 job 목록
         working-directory: ./test_web  # 각 run step의 작업 폴더는 따로 지정
         run: npm run build             # package.json의 build 스크립트 실행
 
-      - name: 이전 시도의 배포 파일 정리
-        if: ${{ github.run_attempt > 1 }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          artifacts="repos/$GITHUB_REPOSITORY/actions/artifacts"
-          run_artifacts="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts"
-
-          ids=$(gh api --paginate "$run_artifacts?name=github-pages" \
-            --jq '.artifacts[].id')
-
-          for id in $ids; do
-            gh api --method DELETE "$artifacts/$id"
-          done
-          
       - name: 빌드 결과 업로드
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./test_web/dist      # 이 폴더의 내용이 배포될 사이트의 루트가 됨
 
+
+  deploy:                            # 이 job의 ID. 이름은 직접 정할 수 있음
+    # Add a dependency to the build job
+    needs: build
+    runs-on: ubuntu-latest           # GitHub가 준비한 임시 Ubuntu 러너에서 실행
+
+    environment:                     # 이 job의 배포 환경 설정
+      name: github-pages             # GitHub의 github-pages 환경에 배포 기록을 남김
+      url: ${{ steps.deployment.outputs.page_url }}  # 배포 결과 URL을 GitHub 화면에 표시
+
+    steps:                           # 아래 단계들을 같은 러너에서 위에서부터 실행
       - name: GitHub Pages에 배포
         id: deployment               # 위의 steps.deployment가 참조하는 step ID
         uses: actions/deploy-pages@v5  # 업로드한 artifact를 실제 사이트에 게시
+

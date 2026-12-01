@@ -1,13 +1,18 @@
 # github_actions_test
-깃허브 액션 한번 테스트 해보고자 한다.
+
+# 레포 목적
+깃허브 정적 웹페이지를 깃허브 actions으로 배포하고
+그 템플릿을 남기고자 한다.
+
+https://github.com/marketplace/actions/deploy-github-pages-site?
 
 # 깃허브 액션이란?
 리눅스 명령어의 집합!
 - 공식 링크 : https://docs.github.com/en/actions/get-started/quickstart
 - 공부하기 좋은 링크 : https://hackjsp.tistory.com/72
+- 공식 workflow 모음 링크 : https://github.com/marketplace/actions/
 
-
-## 디렉토리 구조 
+## 디렉토리 구조 상세
 
 ```text
 github_actions_test/
