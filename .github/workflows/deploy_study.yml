@@ -33,6 +33,21 @@ jobs:                                # 실행할 job 목록
         working-directory: ./test_web  # 각 run step의 작업 폴더는 따로 지정
         run: npm run build             # package.json의 build 스크립트 실행
 
+      - name: 이전 시도의 배포 파일 정리
+        if: ${{ github.run_attempt > 1 }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          artifacts="repos/$GITHUB_REPOSITORY/actions/artifacts"
+          run_artifacts="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts"
+
+          ids=$(gh api --paginate "$run_artifacts?name=github-pages" \
+            --jq '.artifacts[].id')
+
+          for id in $ids; do
+            gh api --method DELETE "$artifacts/$id"
+          done
+          
       - name: 빌드 결과 업로드
         uses: actions/upload-pages-artifact@v5
         with:
